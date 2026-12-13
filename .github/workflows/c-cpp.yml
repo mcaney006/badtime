@@ -1,4 +1,4 @@
-name: Ludicrous Speed C CI
+name: C CI
 
 on:
   push:
@@ -13,32 +13,10 @@ concurrency:
 
 jobs:
   build:
-    # Pro-tip: If you want 2x faster hardware for free/cheap, swap this to 'blacksmith-4vcpu-ubuntu-2404' or 'namespace-profile-default'
-    runs-on: ubuntu-24.04
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
-
-      # Install Ninja, Meson, ccache, and the 'mold' ultra-fast linker in one shot
-      - name: Install toolchain
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends meson ninja-build ccache mold
-
-      # Restore compiled C object cache so unchanged files compile in 0.00s
-      - name: Setup ccache
-        uses: hendrikmuhs/ccache-action@v1.2
-        with:
-          key: c-turbo-${{ runner.os }}
-
-      # Configure using Meson + Ninja + mold linker
-      - name: Setup
-        env:
-          CC: "ccache gcc"
-          CC_LD: "mold"
-        run: meson setup builddir --buildtype=release -Db_lto=true
-
-      # Compile across ALL CPU cores simultaneously via Ninja
-      - name: Compile
-        run: ninja -C builddir -j$(nproc)
-
-      # Run test suite in parallel
+      - name: Build
+        run: make
       - name: Test
-        run: meson test -C builddir --num-processes=$(nproc) --print-errorlogs
+        run: make test
