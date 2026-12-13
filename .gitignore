@@ -1,0 +1,7 @@
+/badtime
+/build/
+*.o
+*.dSYM/
+scan.csv
+board.csv
+take.wav
